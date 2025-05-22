@@ -15,7 +15,7 @@ Teachers = []
 GroupName = ""
 CurrentDay = ""
 
-DaysToRom = {'I' : "O ", 'II' : 'E '}
+DaysToRom = {'I' : "O", 'II' : 'E'}
 FirstSheet = FileObject.worksheets[0]
 for Index, Cell in enumerate(FirstSheet['A']):
     if (re.search("^[А-Яа-я]{5,}$", str(Cell.value)) != None):
@@ -43,7 +43,7 @@ for Iterator in range (0, len(FileObject.sheetnames)):
                                           (str(FileObject.worksheets[Iterator].cell(Index, 4).value).replace('\n', '') != 'None') 
                                           else str(FileObject.worksheets[Iterator].cell(Index - 1, 4).value).replace('\n', ''),
                                         DaysToRom[FileObject.worksheets[Iterator].cell(Index, 5).value].replace('\n', ''), 
-                           str(FileObject.worksheets[Iterator].cell(Index, gIndex + 1).value).replace('\n', ''),
+                           re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '', str(FileObject.worksheets[Iterator].cell(Index, gIndex + 1).value).replace('\n', ''))),
                            str(FileObject.worksheets[Iterator].cell(Index, gIndex + 2).value).replace('\n', ''),
                            str(FileObject.worksheets[Iterator].cell(Index, gIndex + 4).value).replace('\n', ''),
                            str(CurrentDay).replace('\n', ''), 
@@ -51,12 +51,10 @@ for Iterator in range (0, len(FileObject.sheetnames)):
                            ) 
                         # Output.write(DaysToRom[FileObject.worksheets[Iterator].cell(Index, 5).value] + 
                         #             str(FileObject.worksheets[Iterator].cell(Index, gIndex + 1).value).replace('\n', '') + 
-                        #             " : T " + str(FileObject.worksheets[Iterator].cell(Index, gIndex + 2).value) + 
+                        #             ":T " + str(FileObject.worksheets[Iterator].cell(Index, gIndex + 2).value) + 
                         #             " : M " + str(FileObject.worksheets[Iterator].cell(Index, gIndex + 3).value if 
                         #             str(FileObject.worksheets[Iterator].cell(Index, gIndex + 3).value) != "" else "N/A") +  
-                        #             " : P " + str(FileObject.worksheets[Iterator].cell(Index, gIndex + 4).value).replace('\n', '')+ '\n')
-                else:
-                    print(FileObject.worksheets[Iterator].cell(Index, 5).value)             
+                        #             ":P " + str(FileObject.worksheets[Iterator].cell(Index, gIndex + 4).value).replace('\n', '')+ '\n')          
 
 day_order = {
     "ПОНЕДЕЛЬНИК": 1,
@@ -71,7 +69,7 @@ def sort_schedule(subjects):
     def time_key(time_str):
         return datetime.strptime(time_str, '%H-%M')
 
-    return sorted(subjects, key=lambda x: (x[0], day_order.get(x[6].strip(), 0), time_key(x[1])))
+    return sorted(subjects, key=lambda x: (x[0], day_order.get(x[6].strip(), 0), time_key(x[1]), x[2]))
 
 SortedTeachers = sort_schedule(Teachers)
 
@@ -104,19 +102,21 @@ for Index in range(1, len(SortedTeachers)):
 IsNew = True
 TeachersName = ''
 Day = ''
+Teachers = open("Teachers.txt", 'w', encoding="utf-8")
 for Iterator in MinimizedList:    
     if TeachersName != Iterator[0]:
         Day=Iterator[6]
         TeachersName = Iterator[0]
+        Teachers.write(Iterator[0] + '\n')
         Output = open(Iterator[0] + ".txt", 'w', encoding="utf-8")
         if len(Iterator[7]) == 1:
-            Output.write("D " + Day + "\n" + Iterator[2] + " \\ " + re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '',  Iterator[3])) + " : T \\ "  + 
-                    Iterator[1] + " : C \\ " + Iterator[4] + " : P \\ " + 
-                    Iterator[5] + " : G \\ " + Iterator[7][0] + '\n')
+            Output.write("D \\ " + Day + "\n" + Iterator[2] + "\\" + re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '',  Iterator[3])) + ":T\\"  + 
+                    Iterator[1] + ":C\\" + Iterator[4] + ":P\\" + 
+                    Iterator[5] + ":G\\" + Iterator[7][0] + '\n')
         else:
-            Output.write("D " + Day + "\n" + Iterator[2] + " \\ " + re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '',  Iterator[3])) + " : T \\"  + 
-                    Iterator[1] + " : C \\ " + Iterator[4] + " : P \\ " + 
-                    Iterator[5] + " : G \\ ")
+            Output.write("D \\ " + Day + "\n" + Iterator[2] + "\\" + re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '',  Iterator[3])) + ":T\\"  + 
+                    Iterator[1] + ":C\\" + Iterator[4] + ":P\\" + 
+                    Iterator[5] + ":G\\")
             for InnerIterator in Iterator[7]:
                 Output.write(InnerIterator + " ")
             Output.write("\n") 
@@ -124,13 +124,13 @@ for Iterator in MinimizedList:
     elif(Day==Iterator[6]):
         Output = open(Iterator[0] + ".txt", 'a', encoding="utf-8")
         if len(Iterator[7]) == 1:
-            Output.write(Iterator[2] + " \\ " + re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '',  Iterator[3])) + " : T \\ "  + 
-                    Iterator[1] + " : C \\ " + Iterator[4] + " : P \\ " + 
-                    Iterator[5] + " : G \\ " + Iterator[7][0] + '\n')
+            Output.write(Iterator[2] + "\\" + re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '',  Iterator[3])) + ":T\\"  + 
+                    Iterator[1] + ":C\\" + Iterator[4] + ":P\\" + 
+                    Iterator[5] + ":G\\" + Iterator[7][0] + '\n')
         else:
-            Output.write(Iterator[2] + " \\ " + re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '',  Iterator[3])) + " : T \\ "  + 
-                    Iterator[1] + " : C \\ " + Iterator[4] + " : P \\ " + 
-                    Iterator[5] + " : G \\ ")
+            Output.write(Iterator[2] + "\\" + re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '',  Iterator[3])) + ":T\\"  + 
+                    Iterator[1] + ":C\\" + Iterator[4] + ":P\\" + 
+                    Iterator[5] + ":G\\")
             for InnerIterator in Iterator[7]:
                 Output.write(InnerIterator + " ")
             Output.write("\n")
@@ -139,13 +139,13 @@ for Iterator in MinimizedList:
         Day=Iterator[6]
         Output = open(Iterator[0] + ".txt", 'a', encoding="utf-8")
         if len(Iterator[7]) == 1:
-            Output.write("D " + Day + "\n" + Iterator[2] + " \\ " + re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '',  Iterator[3])) + " : T \\ "  + 
-                    Iterator[1] + " : C \\ " + Iterator[4] + " : P \\ " + 
-                    Iterator[5] + " : G \\ " + Iterator[7][0] + '\n')
+            Output.write("D \\ " + Day + "\n" + Iterator[2] + "\\" + re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '',  Iterator[3])) + ":T\\"  + 
+                    Iterator[1] + ":C\\" + Iterator[4] + ":P\\" + 
+                    Iterator[5] + ":G\\" + Iterator[7][0] + '\n')
         else:
-            Output.write("D " + Day + "\n" + Iterator[2] + " \\ " + re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '',  Iterator[3])) + " : T \\"  + 
-                    Iterator[1] + " : C \\ " + Iterator[4] + " : P \\ " + 
-                    Iterator[5] + " : G \\ ")
+            Output.write("D \\ " + Day + "\n" + Iterator[2] + "\\" + re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '',  Iterator[3])) + ":T\\"  + 
+                    Iterator[1] + ":C\\" + Iterator[4] + ":P\\" + 
+                    Iterator[5] + ":G\\")
             for InnerIterator in Iterator[7]:
                 Output.write(InnerIterator + " ")
             Output.write("\n")

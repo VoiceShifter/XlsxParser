@@ -23,6 +23,10 @@ for Iterator in range (0, len(FileObject.sheetnames)):
                     if (len(FileObject.worksheets[Iterator].cell(Index, gIndex + 1).value) <= 1):
                         continue                        
                     else:
+                        if "Электротехника" in str(FileObject.worksheets[Iterator].cell(Index, gIndex + 1).value).replace('\n', '').replace('  ', ' ').replace("кр. ", ''):
+                            Subjects.add("Электротехника")
+                            print("Электротехника detected")
+                        else:
                             Subjects.add(str(FileObject.worksheets[Iterator].cell(Index, gIndex + 1).value).replace('\n', '').replace('  ', ' ').replace("кр. ", ''))                                        
 
 for Iterator in Subjects:
