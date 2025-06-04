@@ -39,9 +39,9 @@ for Iterator in range (0, len(FileObject.sheetnames)):
                         continue
                     elif(str(FileObject.worksheets[Iterator].cell(Index, gIndex + 3).value).replace('\n', '') != ""):
                         Teachers.append([str(FileObject.worksheets[Iterator].cell(Index, gIndex + 3).value).replace('\n', ''),
-                                          str(FileObject.worksheets[Iterator].cell(Index, 4).value).replace('\n', '') if 
-                                          (str(FileObject.worksheets[Iterator].cell(Index, 4).value).replace('\n', '') != 'None') 
-                                          else str(FileObject.worksheets[Iterator].cell(Index - 1, 4).value).replace('\n', ''),
+                                          str(FileObject.worksheets[Iterator].cell(Index, 3).value).replace('\n', '') if 
+                                          (str(FileObject.worksheets[Iterator].cell(Index, 3).value).replace('\n', '') != 'None') 
+                                          else str(FileObject.worksheets[Iterator].cell(Index - 1, 3).value).replace('\n', ''),
                                         DaysToRom[FileObject.worksheets[Iterator].cell(Index, 5).value].replace('\n', ''), 
                            re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "",re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '', str(FileObject.worksheets[Iterator].cell(Index, gIndex + 1).value).replace('\n', ''))),
                            str(FileObject.worksheets[Iterator].cell(Index, gIndex + 2).value).replace('\n', ''),
