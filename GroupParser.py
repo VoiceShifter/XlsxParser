@@ -29,7 +29,7 @@ for Iterator in range (0, len(FileObject.sheetnames)):
                     else:
                         Output.write(DaysToRom[FileObject.worksheets[Iterator].cell(Index, 5).value] + '\\' +                                
                                     str("Электротехника" if "Электротехника" in str(FileObject.worksheets[Iterator].cell(Index, gIndex + 1).value).replace('\n', '').replace('  ', ' ') else
-                                    re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "", re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '', str(FileObject.worksheets[Iterator].cell(Index, gIndex + 1).value).replace('\n', '').replace('  ', ' '))))
+                                    re.sub("^ ", "" ,re.sub("^(кр\.){0,} ([0-9]{1,2}[,. -]{1,4}){1,4}н\. ", "", re.sub("^([0-9]{1,2}[,. -]{1,4}){1,4}н\.", '', str(FileObject.worksheets[Iterator].cell(Index, gIndex + 1).value).replace('\n', '').replace('  ', ' ')))))
                                     + 
                                     ":T" + '\\' + str(FileObject.worksheets[Iterator].cell(Index, gIndex + 2).value.replace('\n', '').replace('  ', ' ')) + 
                                     ":M" + '\\' + str(FileObject.worksheets[Iterator].cell(Index, gIndex + 3).value.replace('\n', '').replace('  ', ' ') if 
